@@ -25,3 +25,6 @@ Thumbs.db
 .idea/
 
 .vercel
+
+# TypeScript incremental build cache
+*.tsbuildinfo

@@ -11,7 +11,7 @@ on:
       - .github/workflows/translate-existing.yml
 
 concurrency:
-  group: translate-${{ github.ref }}
+  group: content-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +33,7 @@ jobs:
       - name: Repair all missing or English translations
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRANSLATION_BATCHES: '8'
         run: node scripts/translate-existing.js
       - name: Preserve completed translations even if quota is exhausted
         if: ${{ always() }}
@@ -47,6 +48,6 @@ jobs:
             git pull --rebase origin "$TARGET_BRANCH"
             git push origin "HEAD:$TARGET_BRANCH"
           fi
-      - name: Require full Ukrainian coverage
+      - name: Report remaining archive work
         if: ${{ always() }}
-        run: node scripts/audit-translations.js --strict
+        run: node scripts/audit-translations.js

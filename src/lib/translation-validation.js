@@ -7,11 +7,16 @@ function isUkrainian(text, original = '') {
   return cyrillic >= 2 && cyrillic / Math.max(1, cyrillic + latin) > 0.2;
 }
 
-function hasUkrainianTranslation(post) {
+function hasReadableUkrainianTranslation(post) {
   return isUkrainian(post.titleUk, post.title)
     && isUkrainian(post.excerptUk, post.excerpt)
     && isUkrainian(post.contentUk, post.content)
     && post.contentUk.trim().length >= post.content.trim().length * 0.45;
 }
 
-module.exports = { isUkrainian, hasUkrainianTranslation };
+function hasUkrainianTranslation(post) {
+  return hasReadableUkrainianTranslation(post)
+    && ![post.titleUk, post.excerptUk, post.contentUk].some(text => text.includes('\uFFFD'));
+}
+
+module.exports = { isUkrainian, hasUkrainianTranslation, hasReadableUkrainianTranslation };

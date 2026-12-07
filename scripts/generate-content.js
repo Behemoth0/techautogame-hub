@@ -10,6 +10,7 @@
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { hasUkrainianTranslation } = require('../src/lib/translation-validation');
 
 // =================== КОНФІГ ===================
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -69,6 +70,7 @@ function callGemini(prompt) {
     };
 
     const req = https.request(options, (res) => {
+      res.setEncoding('utf8');
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
@@ -103,6 +105,7 @@ function getUnsplashImage(query, category) {
     };
 
     const req = https.request(options, (res) => {
+      res.setEncoding('utf8');
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => {
@@ -160,7 +163,7 @@ Write a hilarious, entertaining article about: "${topic}"
 Category: Memes & Tech Humor
 
 Requirements:
-1. Title: Funny, clickbait-style but honest (include 2025 where relevant)  
+1. Title: Funny, clickbait-style but honest (do not add a year unless it is present in the source topic)
 2. Article body: 600-900 words - funny, ironic, relatable humor
 3. Use ## subheadings with funny names
 4. Include real products/brands in humorous contexts
@@ -185,7 +188,7 @@ Write a comprehensive, SEO-optimized article about: "${topic}"
 Category: ${category} (${CAT_CONTEXT[category]})
 
 Requirements:
-1. Title: Catchy, SEO-friendly (include year 2025 where relevant)
+1. Title: Catchy, SEO-friendly (do not add a year unless it is present in the source topic)
 2. Article body: 800-1200 words in ENGLISH
 3. Structure with ## subheadings
 4. Include specific product recommendations with approximate prices
@@ -241,19 +244,23 @@ async function generateArticle(topicData, category) {
   console.log(`   ✅ Generated: "${title}"`);
 
   // Отримуємо переклад українською
-  let titleUk = title;
-  let excerptUk = excerpt;
-  let contentUk = content;
+  let titleUk;
+  let excerptUk;
+  let contentUk;
   try {
     const ukRaw = await callGemini(buildUkrainianPrompt(title, excerpt, content));
     const ukCleaned = ukRaw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
     const ukData = JSON.parse(ukCleaned);
-    titleUk = ukData.titleUk || title;
-    excerptUk = ukData.excerptUk || excerpt;
-    contentUk = ukData.contentUk || content;
+    titleUk = ukData.titleUk;
+    excerptUk = ukData.excerptUk;
+    contentUk = ukData.contentUk;
+    if (!hasUkrainianTranslation({ title, excerpt, content, titleUk, excerptUk, contentUk })) {
+      throw new Error("Missing, incomplete or English Ukrainian translation");
+    }
     console.log(`   🇺🇦 Ukrainian title: "${titleUk}"`);
   } catch (e) {
-    console.warn('   ⚠️  Ukrainian translation failed, using English. Error:', e.message);
+    console.error('   ❌ Ukrainian translation failed; article not published:', e.message);
+    return null;
   }
 
   // Отримуємо зображення з Unsplash
@@ -311,15 +318,15 @@ async function main() {
     // Фолбек теми якщо RSS не запускався
     console.log('⚠️  No trends.json found. Using fallback topics.\n');
     trends = {
-      tech:          [{ title: 'Best laptops for productivity and gaming in 2025', description: '' }],
-      auto:          [{ title: 'Best electric vehicles to buy in 2025', description: '' }],
-      gaming:        [{ title: 'Best gaming setups and gear for 2025', description: '' }],
-      'auto-safety': [{ title: 'Top 10 safest cars of 2025: IIHS and NHTSA ratings', description: '' }],
-      'auto-news':   [{ title: 'Biggest car industry news of 2025', description: '' }],
-      'pc-hardware': [{ title: 'Best GPUs for gaming in 2025: RTX 5080 vs RX 9070', description: '' }],
-      'gaming-news': [{ title: 'Most anticipated game releases of 2025', description: '' }],
-      'ai':          [{ title: 'GPT-5 vs Gemini 2.0: which AI is smarter in 2025?', description: '' }],
-      'memes':       [{ title: 'Funniest tech memes of 2025 that every gamer will understand', description: '' }],
+      tech:          [{ title: 'Best laptops for productivity and gaming', description: '' }],
+      auto:          [{ title: 'Best electric vehicles to buy', description: '' }],
+      gaming:        [{ title: 'Best gaming setups and gear', description: '' }],
+      'auto-safety': [{ title: 'Top 10 safest cars: IIHS and NHTSA ratings', description: '' }],
+      'auto-news':   [{ title: 'Biggest car industry news', description: '' }],
+      'pc-hardware': [{ title: 'Best GPUs for gaming: RTX 5080 vs RX 9070', description: '' }],
+      'gaming-news': [{ title: 'Most anticipated game releases', description: '' }],
+      'ai':          [{ title: 'GPT-5 vs Gemini 2.0: which AI is smarter?', description: '' }],
+      'memes':       [{ title: 'Funniest tech memes that every gamer will understand', description: '' }],
     };
   }
 

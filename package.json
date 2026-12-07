@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "generate": "node scripts/generate-content.js",
-    "fetch-trends": "node scripts/rss-fetcher.js"
+    "fetch-trends": "node scripts/rss-fetcher.js",
+    "test": "node --test scripts/translation.test.js",
+    "audit:translations": "node scripts/audit-translations.js --strict"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
