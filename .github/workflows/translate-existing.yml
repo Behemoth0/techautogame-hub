@@ -1,42 +1,46 @@
-name: 🇺🇦 Translate Existing Articles
+name: Repair Ukrainian article translations
 
 on:
-  workflow_dispatch: # Дозволяє запуск вручну через GitHub UI
+  workflow_dispatch:
+
+concurrency:
+  group: content-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   translate-articles:
-    name: Translate Existing Articles
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     permissions:
       contents: write
-
     steps:
-      - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
-
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: 🤖 Run Translation Script
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Repair all missing or English translations
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRANSLATION_BATCHES: '8'
         run: node scripts/translate-existing.js
-
-      - name: 💾 Commit and Push changes
+      - name: Preserve completed translations even if quota is exhausted
+        if: ${{ always() }}
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "TechAutoGame Bot 🤖"
+          git config user.email "action@github.com"
+          git config user.name "TechAutoGame Translation Bot"
           git add content/posts/
-          
-          if git diff --staged --quiet; then
-            echo "ℹ️ No changes to commit"
-          else
-            git commit -m "🤖 Auto-translated existing articles to Ukrainian"
-            git pull --rebase origin main
-            git push origin main
+          if ! git diff --staged --quiet; then
+            git commit -m "fix: repair Ukrainian article translations"
+            git pull --rebase origin "$TARGET_BRANCH"
+            git push origin "HEAD:$TARGET_BRANCH"
           fi
+      - name: Report remaining archive work
+        if: ${{ always() }}
+        run: node scripts/audit-translations.js

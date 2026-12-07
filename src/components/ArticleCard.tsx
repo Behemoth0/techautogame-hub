@@ -1,3 +1,4 @@
+import { categoryLabel, formatDate, type Locale } from '@/lib/locale';
 import Link from 'next/link';
 
 export type CategorySlug = 'tech' | 'auto' | 'gaming' | 'auto-safety' | 'auto-news' | 'pc-hardware' | 'gaming-news' | 'ai' | 'memes';
@@ -38,8 +39,8 @@ export const CATEGORY_CSS: Record<CategorySlug, string> = {
   'memes':       'cat-memes',
 };
 
-export default function ArticleCard({ article }: { article: Article }) {
-  const label = CATEGORY_LABELS[article.category] || article.category;
+export default function ArticleCard({ article, lang = 'en' }: { article: Article; lang?: Locale }) {
+  const label = categoryLabel(article.category, lang);
   const cssClass = CATEGORY_CSS[article.category] || 'cat-tech';
 
   return (
@@ -61,14 +62,14 @@ export default function ArticleCard({ article }: { article: Article }) {
           <span className={`card-category ${cssClass}`}>
             {label}
           </span>
-          {article.isNew && <span className="badge badge-new">New</span>}
-          {article.isHot && <span className="badge badge-hot">🔥 Hot</span>}
+          {article.isNew && <span className="badge badge-new">{lang === 'uk' ? 'Нове' : 'New'}</span>}
+          {article.isHot && <span className="badge badge-hot">🔥 {lang === 'uk' ? 'Популярне' : 'Hot'}</span>}
         </div>
         <h2 className="card-title">{article.title}</h2>
         <p className="card-excerpt">{article.excerpt}</p>
         <div className="card-footer">
-          <span>{new Date(article.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-          <span className="read-more">{article.readTime || 5} min read →</span>
+          <span>{formatDate(article.date, lang)}</span>
+          <span className="read-more">{article.readTime || 5}{' '}{lang === 'uk' ? 'хв читання' : 'min read'} →</span>
         </div>
       </div>
     </Link>

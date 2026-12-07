@@ -2,9 +2,11 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AffiliateBox from '@/components/AffiliateBox';
 import AdBanner from '@/components/AdBanner';
-import { getPostBySlug, getAllPosts } from '@/lib/posts';
+import { getPostBySlug, getAllPosts, localizePost } from '@/lib/posts';
+import { getLanguage } from '@/lib/language';
+import { categoryLabel, formatDate } from '@/lib/locale';
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
+
 import type { Metadata } from 'next';
 
 interface Props {
@@ -17,8 +19,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getPostBySlug(params.slug);
-  if (!post) return {};
+  const rawPost = getPostBySlug(params.slug);
+  if (!rawPost) return {};
+  const post = localizePost(rawPost, getLanguage());
   return {
     title: `${post.title} | TechAutoGame Hub`,
     description: post.excerpt,
@@ -48,79 +51,23 @@ function markdownToHtml(md: string): string {
     .trim();
 }
 
-// Демо статті для відображення якщо немає реальних
-const DEMO_POST = {
-  slug: 'demo',
-  title: 'Best Gaming Laptops 2025: RTX 4070 vs 4080 — Which One to Buy?',
-  excerpt: 'We tested 12 gaming laptops to find the best value for every budget.',
-  category: 'gaming' as const,
-  date: '2025-03-12',
-  image: 'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=1200&q=80',
-  readTime: 8,
-  isHot: true,
-  content: `## Introduction
-
-Gaming laptops have never been better. With NVIDIA's RTX 40-series GPUs finally reaching laptops at reasonable prices, 2025 is the year to upgrade.
-
-We tested 12 different laptops over 3 months, playing games at various settings, running benchmarks, and checking thermal performance.
-
-## Our Top Picks
-
-After extensive testing, here are our recommendations:
-
-**Best Overall: ASUS ROG Strix G16 (RTX 4070)**
-- Price: $1,299
-- Display: 165Hz QHD IPS
-- Performance: Excellent for 1440p gaming
-
-**Best Premium: Razer Blade 16 (RTX 4080)**
-- Price: $2,799
-- Display: 240Hz QHD OLED
-- Performance: The fastest gaming laptop tested
-
-**Best Budget: Lenovo LOQ 15 (RTX 4060)**
-- Price: $849
-- Display: 144Hz FHD IPS
-- Performance: Great for 1080p gaming
-
-## RTX 4070 vs 4080: The Verdict
-
-Unless you play at 4K or need the absolute best, the RTX 4070 is the sweet spot. It delivers 90% of the 4080's performance at 60% of the price.
-
-## Our Recommendation
-
-For most gamers, the RTX 4070 tier ($1,200-1,500) is the best value. Only go 4080 if you have the budget and need the best.`,
-};
-
 export default async function ArticlePage({ params }: Props) {
-  let post = getPostBySlug(params.slug);
-  
-  // Якщо стаття не знайдена в файловій системі — показуємо демо
-  if (!post) {
-    if (params.slug === 'demo' || params.slug === 'best-gaming-laptops-2025' || params.slug === 'apple-m4-macbook-pro-review' || params.slug === 'tesla-model-3-highland-review' || params.slug === 'ps5-pro-vs-xbox-series-x' || params.slug === 'best-budget-dashcams-2025' || params.slug === 'best-mechanical-keyboards-2025') {
-      post = { ...DEMO_POST, slug: params.slug };
-    } else {
-      notFound();
-    }
-  }
-
-  const cookieStore = cookies();
-  const lang = cookieStore.get('lang')?.value || 'en';
-
-  const title = (lang === 'uk' && post.titleUk) ? post.titleUk : post.title;
-  const excerpt = (lang === 'uk' && post.excerptUk) ? post.excerptUk : post.excerpt;
-  const markdownContent = (lang === 'uk' && post.contentUk) ? post.contentUk : post.content;
+  const rawPost = getPostBySlug(params.slug);
+  if (!rawPost) notFound();
+  const lang = getLanguage();
+  const post = localizePost(rawPost, lang);
+  const { title, excerpt, content: markdownContent } = post;
   const htmlContent = `<p>${markdownToHtml(markdownContent)}</p>`;
-  const catLabel = post.category === 'tech' ? '🔧 Technology' : post.category === 'auto' ? '🚗 Auto' : '🎮 Gaming';
+  const catLabel = categoryLabel(post.category, lang);
 
   return (
     <>
-      <Header />
+      <Header initialLang={lang} />
       <main>
         <article className="article-page">
           {/* BREADCRUMB */}
           <div style={{ marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            <a href="/" style={{ color: 'var(--text-muted)' }}>Home</a>
+            <a href="/" style={{ color: 'var(--text-muted)' }}>{lang === 'uk' ? 'Головна' : 'Home'}</a>
             {' → '}
             <a href={`/category/${post.category}`} style={{ color: 'var(--text-muted)' }}>{catLabel}</a>
             {' → '}
@@ -130,13 +77,13 @@ export default async function ArticlePage({ params }: Props) {
           {/* META */}
           <div className="article-meta">
             <span className={`card-category cat-${post.category}`}>{catLabel}</span>
-            {post.isHot && <span className="badge badge-hot">🔥 Hot</span>}
-            {post.isNew && <span className="badge badge-new">New</span>}
+            {post.isHot && <span className="badge badge-hot">🔥 {lang === 'uk' ? 'Популярне' : 'Hot'}</span>}
+            {post.isNew && <span className="badge badge-new">{lang === 'uk' ? 'Нове' : 'New'}</span>}
             <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              {new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              {formatDate(post.date, lang)}
             </span>
             <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              ⏱ {post.readTime || 5} min read
+              ⏱ {post.readTime || 5} {lang === 'uk' ? 'хв читання' : 'min read'}
             </span>
           </div>
 
@@ -154,10 +101,10 @@ export default async function ArticlePage({ params }: Props) {
           )}
 
           {/* AD TOP */}
-          <AdBanner slot="article-top" />
+          <AdBanner lang={lang} slot="article-top" />
 
           {/* AFFILIATE BOX TOP */}
-          <AffiliateBox content={post.content} category={post.category} />
+          <AffiliateBox content={rawPost.content} lang={lang} category={post.category} />
 
           {/* CONTENT */}
           <div 
@@ -166,19 +113,19 @@ export default async function ArticlePage({ params }: Props) {
           />
 
           {/* AD MIDDLE */}
-          <AdBanner slot="article-mid" />
+          <AdBanner lang={lang} slot="article-mid" />
 
           {/* AFFILIATE BOX BOTTOM */}
           <AffiliateBox 
-            content={post.content} 
+            content={rawPost.content} lang={lang}
             category={post.category}
-            title="🛍️ Products Mentioned in This Article"
+            title={lang === 'uk' ? '🛍️ Товари зі статті' : '🛍️ Products Mentioned in This Article'}
           />
 
           {/* TAGS */}
           {post.tags && post.tags.length > 0 && (
             <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)' }}>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Tags: </span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{lang === 'uk' ? 'Теги: ' : 'Tags: '}</span>
               {post.tags.map(tag => (
                 <span key={tag} style={{
                   display: 'inline-block',
@@ -196,7 +143,7 @@ export default async function ArticlePage({ params }: Props) {
           )}
 
           {/* AD BOTTOM */}
-          <AdBanner slot="article-bottom" />
+          <AdBanner lang={lang} slot="article-bottom" />
 
           {/* DISCLAIMER */}
           <div style={{
@@ -208,7 +155,7 @@ export default async function ArticlePage({ params }: Props) {
             fontSize: '0.8rem',
             color: 'var(--text-muted)',
           }}>
-            <strong style={{ color: 'var(--text-secondary)' }}>Affiliate Disclosure:</strong> TechAutoGame Hub participates in the Amazon Associates program. We may earn commissions from qualifying purchases at no extra cost to you.
+            <strong style={{ color: 'var(--text-secondary)' }}>{lang === 'uk' ? 'Партнерські посилання:' : 'Affiliate Disclosure:'}</strong> {lang === 'uk' ? 'Ми можемо отримати комісію за покупки через партнерські посилання без додаткових витрат для вас.' : 'We may earn commissions from purchases through affiliate links at no extra cost to you.'}
           </div>
         </article>
       </main>

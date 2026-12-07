@@ -1,3 +1,5 @@
+import { hasReadableUkrainianTranslation, isUkrainian } from './translation-validation';
+import type { Locale } from './locale';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -42,9 +44,9 @@ export function getAllPosts(): Post[] {
     const { data, content } = matter(fileContents);
     
     let enContent = content;
-    let ukContent = content;
-    if (content.includes('---UK---')) {
-      const parts = content.split('---UK---');
+    let ukContent = '';
+    if (/^---UK---\s*$/m.test(content)) {
+      const parts = content.split(/^---UK---\s*$/m);
       enContent = parts[0].trim();
       ukContent = parts[1].trim();
     }
@@ -70,9 +72,9 @@ export function getPostBySlug(slug: string): Post | null {
       const { data, content } = matter(fileContents);
       
       let enContent = content;
-      let ukContent = content;
-      if (content.includes('---UK---')) {
-        const parts = content.split('---UK---');
+      let ukContent = '';
+      if (/^---UK---\s*$/m.test(content)) {
+        const parts = content.split(/^---UK---\s*$/m);
         enContent = parts[0].trim();
         ukContent = parts[1].trim();
       }
@@ -94,4 +96,16 @@ export function getPostsByCategory(category: string): Post[] {
 
 export function getLatestPosts(limit = 6): Post[] {
   return getAllPosts().slice(0, limit);
+}
+
+// A missing translation must never silently become English in Ukrainian mode.
+export function localizePost(post: Post, locale: Locale): Post {
+  if (locale === 'en') return post;
+  const complete = hasReadableUkrainianTranslation(post);
+  return {
+    ...post,
+    title: isUkrainian(post.titleUk, post.title) ? post.titleUk! : 'Український переклад готується',
+    excerpt: isUkrainian(post.excerptUk, post.excerpt) ? post.excerptUk! : 'Український переклад цієї статті ще готується. Англійська версія доступна через перемикач EN.',
+    content: complete ? post.contentUk! : '## Український переклад готується\n\nПовний український переклад цієї статті ще не готовий. Ви можете прочитати оригінал, обравши EN у верхній частині сторінки.',
+  };
 }

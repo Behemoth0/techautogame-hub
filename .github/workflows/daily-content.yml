@@ -2,10 +2,14 @@ name: 🤖 Daily Content Generation (9 Categories)
 
 on:
   schedule:
-    # Deux runs per day: 9:00 UTC (12:00 Kyiv) and 18:00 UTC (21:00 Kyiv)
+    # Two daily runs, at 09:00 and 18:00 UTC
     - cron: '0 9 * * *'
     - cron: '0 18 * * *'
   workflow_dispatch: # Дозволяє запуск вручну через GitHub UI
+
+concurrency:
+  group: content-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   generate-and-deploy:
@@ -33,11 +37,24 @@ jobs:
       - name: 📦 Install dependencies
         run: npm ci
 
+      - name: Repair Ukrainian archive before generating more content
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRANSLATION_BATCHES: '8'
+        run: node scripts/translate-existing.js
+        continue-on-error: true
+
+      - name: Check whether the archive is ready
+        id: archive
+        run: node -e "const fs = require('fs'); const report = require('./scripts/audit-translations').audit(); console.log('Remaining translations:', report.incomplete.length); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ready=' + (report.incomplete.length === 0) + '\n');"
+
       - name: 🔍 Fetch trending topics from RSS (9 categories)
+        if: steps.archive.outputs.ready == 'true'
         run: node scripts/rss-fetcher.js
         continue-on-error: true  # Не зупиняти якщо RSS недоступний — fallback теми є
 
       - name: 🤖 Generate AI articles for all 9 categories
+        if: steps.archive.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
@@ -64,7 +81,7 @@ jobs:
           else
             git commit -m "🤖 Auto-generated: $(date '+%Y-%m-%d %H:%M') — ${{ steps.count.outputs.today_count }} articles (9 categories)"
             git pull --rebase origin main
-            git push origin main --force
+            git push origin main
           fi
 
       - name: ⚡ Trigger Vercel redeployment
@@ -85,6 +102,7 @@ jobs:
           echo "📡 Sitemap pinged for: $SITE_URL"
 
       - name: 📢 Telegram notification
+        if: steps.archive.outputs.ready == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
