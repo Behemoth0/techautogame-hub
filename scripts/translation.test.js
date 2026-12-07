@@ -55,3 +55,17 @@ test('translation API rejects truncated and English responses before saving', as
     assert.deepEqual(await translate(post), { index: 0, ...response });
   } finally { global.fetch = originalFetch; }
 });
+
+
+test('daily free quota stops immediately without retrying or changing providers', async () => {
+  const originalFetch = global.fetch;
+  let requests = 0;
+  try {
+    global.fetch = async () => {
+      requests++;
+      return { ok: false, status: 429, json: async () => ({ error: { details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }] } }) };
+    };
+    await assert.rejects(translate(post), /Daily free quota exhausted/);
+    assert.equal(requests, 1);
+  } finally { global.fetch = originalFetch; }
+});

@@ -2,7 +2,7 @@ name: 🤖 Daily Content Generation (9 Categories)
 
 on:
   schedule:
-    # Deux runs per day: 9:00 UTC (12:00 Kyiv) and 18:00 UTC (21:00 Kyiv)
+    # Two daily runs, at 09:00 and 18:00 UTC
     - cron: '0 9 * * *'
     - cron: '0 18 * * *'
   workflow_dispatch: # Дозволяє запуск вручну через GitHub UI

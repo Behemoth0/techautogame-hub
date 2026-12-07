@@ -2,13 +2,6 @@ name: Repair Ukrainian article translations
 
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/ukrainian-content]
-    paths:
-      - scripts/translate-existing.js
-      - scripts/audit-translations.js
-      - src/lib/translation-validation.js
-      - .github/workflows/translate-existing.yml
 
 concurrency:
   group: content-${{ github.ref }}
