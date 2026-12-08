@@ -2,7 +2,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AffiliateBox from '@/components/AffiliateBox';
 import AdBanner from '@/components/AdBanner';
-import { getPostBySlug, getAllPosts, localizePost } from '@/lib/posts';
+import { getPostBySlug, localizePost } from '@/lib/posts';
 import { getLanguage } from '@/lib/language';
 import { categoryLabel, formatDate } from '@/lib/locale';
 import { notFound } from 'next/navigation';
@@ -13,10 +13,7 @@ interface Props {
   params: { slug: string };
 }
 
-export async function generateStaticParams() {
-  const posts = getAllPosts();
-  return posts.map(p => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rawPost = getPostBySlug(params.slug);

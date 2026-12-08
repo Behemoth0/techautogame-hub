@@ -4,9 +4,12 @@ on:
     - cron: '0 6,12,18 * * *'
   workflow_dispatch:
   push:
-    branches: [fix/fresh-bilingual-news]
+    branches: [main]
     paths:
       - scripts/generate-content.js
+      - scripts/rss-fetcher.js
+      - scripts/lib/news-policy.js
+      - .github/workflows/daily-content.yml
 concurrency:
   group: news-publication-${{ github.ref }}
   cancel-in-progress: false
