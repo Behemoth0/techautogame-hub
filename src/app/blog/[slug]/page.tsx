@@ -116,11 +116,11 @@ export default async function ArticlePage({ params }: Props) {
           <AdBanner lang={lang} slot="article-mid" />
 
           {/* AFFILIATE BOX BOTTOM */}
-          <AffiliateBox 
+          {!post.verifiedNews && <AffiliateBox
             content={rawPost.content} lang={lang}
             category={post.category}
             title={lang === 'uk' ? '🛍️ Товари зі статті' : '🛍️ Products Mentioned in This Article'}
-          />
+          />}
 
           {/* TAGS */}
           {post.tags && post.tags.length > 0 && (

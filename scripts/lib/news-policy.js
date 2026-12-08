@@ -45,10 +45,10 @@ function assertArticle(article, source, now = new Date()) {
   }
   if (!/[a-z]/i.test(article.title) || /[А-Яа-яІіЇїЄєҐґ]/.test(article.title + article.content)) throw new Error('English version is not English');
   if (article.content.split(/\s+/).length < 100 || article.content.split(/\s+/).length > 450) throw new Error('Expected a concise, sourced news article');
-  const evidence = source.title + ' ' + source.text;
-  const supportedNumbers = new Set(evidence.match(/\b\d+(?:[.,]\d+)*\b/g) || []);
+  const evidence = source.title + ' ' + source.text + ' ' + source.publishedAt + ' ' + source.pagePublishedAt;
+  const supportedNumbers = new Set((evidence.match(/\b\d+(?:[.,]\d+)*\b/g) || []).map(n => /^\d+$/.test(n) ? String(Number(n)) : n));
   for (const number of (article.title + ' ' + article.excerpt + ' ' + article.content).match(/\b\d+(?:[.,]\d+)*\b/g) || []) {
-    if (!supportedNumbers.has(number)) throw new Error(`Unsupported numeric claim: ${number}`);
+    if (!supportedNumbers.has(/^\d+$/.test(number) ? String(Number(number)) : number)) throw new Error(`Unsupported numeric claim: ${number}`);
   }
   const currentYear = Number(day(now).slice(0, 4));
   if ((article.title + ' ' + article.titleUk).match(/\b20\d{2}\b/g)?.some(y => Number(y) < currentYear)) throw new Error('Old-year generated headline');

@@ -51,7 +51,7 @@ export default async function HomePage() {
                 overflow: 'hidden',
                 border: '1px solid var(--border)',
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
+                gridTemplateColumns: featured.image ? '1fr 1fr' : '1fr',
                 minHeight: '350px',
                 transition: 'all 0.3s',
               }}
