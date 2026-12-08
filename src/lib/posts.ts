@@ -8,6 +8,11 @@ const postsDirectory = path.join(process.cwd(), 'content', 'posts');
 
 export interface PostFrontmatter {
   title: string;
+  verifiedNews?: boolean;
+  pipelineVersion?: number;
+  sourceUrl?: string;
+  sourcePublishedAt?: string;
+  newsDate?: string;
   titleUk?: string;
   excerpt: string;
   excerptUk?: string;

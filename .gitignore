@@ -28,3 +28,6 @@ Thumbs.db
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Per-run news source evidence and diagnostics
+work/

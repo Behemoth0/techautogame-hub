@@ -104,7 +104,7 @@ export default async function ArticlePage({ params }: Props) {
           <AdBanner lang={lang} slot="article-top" />
 
           {/* AFFILIATE BOX TOP */}
-          <AffiliateBox content={rawPost.content} lang={lang} category={post.category} />
+          {!post.verifiedNews && <AffiliateBox content={rawPost.content} lang={lang} category={post.category} />}
 
           {/* CONTENT */}
           <div 

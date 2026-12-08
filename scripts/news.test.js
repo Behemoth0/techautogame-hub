@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const cheerio = require('cheerio');
+const { allowedDays, fresh, assertSource, assertArticle, similar } = require('./lib/news-policy');
+const { publishedDate } = require('./rss-fetcher');
+const { writePost } = require('./generate-content');
+const now = new Date('2026-12-08T08:00:00Z');
+const source = { title: 'New graphics driver released', url: 'https://example.com/news/driver', publishedAt: '2026-12-08T06:00:00Z', pagePublishedAt: '2026-12-08T05:00:00Z', text: 'The manufacturer released a new graphics driver today. '.repeat(30) };
+const article = {
+ title: 'Manufacturer releases new graphics driver', excerpt: 'A new graphics driver is available.',
+ content: '## A new driver\n\n' + 'The manufacturer has released a new graphics driver. The announcement describes the driver as available to users and provides information about the release. '.repeat(5),
+ titleUk: 'Виробник випустив новий графічний драйвер', excerptUk: 'Користувачам доступний новий графічний драйвер.',
+ contentUk: '## Новий драйвер\n\n' + 'Виробник випустив новий графічний драйвер. В оголошенні зазначено, що драйвер доступний користувачам, і наведено інформацію про випуск. '.repeat(5),
+};
+test('Kyiv calendar window is exactly today and yesterday, including year boundary and DST', () => {
+ assert.deepEqual(allowedDays(now), ['2026-12-08', '2026-12-07']);
+ assert.equal(fresh('2026-12-06T23:00:00Z', now), true); // Kyiv: Dec 7
+ assert.equal(fresh('2026-12-06T21:59:59Z', now), false);
+ assert.equal(fresh('2026-12-08T09:00:00Z', now), false);
+ assert.equal(fresh(undefined, now), false);
+ assert.deepEqual(allowedDays(new Date('2026-12-31T22:30:00Z')), ['2027-01-01', '2026-12-31']);
+ assert.deepEqual(allowedDays(new Date('2026-03-29T01:30:00Z')), ['2026-03-29', '2026-03-28']);
+});
+test('recent RSS cannot launder an old original page or an undated source', () => {
+ assert.doesNotThrow(() => assertSource(source, now));
+ assert.throws(() => assertSource({ ...source, pagePublishedAt: '2025-12-08T05:00:00Z' }, now));
+ assert.throws(() => assertSource({ ...source, pagePublishedAt: undefined }, now));
+ assert.throws(() => assertSource({ ...source, title: 'Best graphics cards of 2025' }, now));
+});
+test('publisher original date is used instead of a modified timestamp', () => {
+ const $ = cheerio.load('<script type="application/ld+json">{"@graph":[{"@type":"NewsArticle","datePublished":"2025-01-01","dateModified":"2026-12-08"}]}</script>');
+ assert.equal(publishedDate($), '2025-01-01');
+});
+test('missing translations, invented numbers, old years and fabricated tests are rejected', () => {
+ assert.doesNotThrow(() => assertArticle(article, source, now));
+ assert.throws(() => assertArticle({ ...article, contentUk: article.content }, source, now));
+ assert.throws(() => assertArticle({ ...article, content: article.content + ' It is 35 percent faster.' }, source, now));
+ assert.throws(() => assertArticle({ ...article, title: 'Best drivers in 2025' }, source, now));
+ assert.throws(() => assertArticle({ ...article, content: article.content + ' We tested this driver.' }, source, now));
+});
+test('publication stores both languages, source and original publication date in one file', () => {
+ const post = writePost({ ...article, newsDate: '2026-12-08' }, source, 'pc-hardware', now);
+ assert.ok(post.file.startsWith('2026-12-08-pc-hardware-'));
+ assert.ok(post.contents.includes('---UK---'));
+ assert.ok(post.contents.includes('pipelineVersion: 3'));
+ assert.ok(post.contents.includes(source.url));
+ assert.equal(similar('New graphics driver released by manufacturer', 'Manufacturer releases new graphics driver'), true);
+});

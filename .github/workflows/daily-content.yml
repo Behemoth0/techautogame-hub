@@ -1,117 +1,96 @@
-name: 🤖 Daily Content Generation (9 Categories)
-
+name: Fresh bilingual news (free services)
 on:
   schedule:
-    # Two daily runs, at 09:00 and 18:00 UTC
-    - cron: '0 9 * * *'
-    - cron: '0 18 * * *'
-  workflow_dispatch: # Дозволяє запуск вручну через GitHub UI
-
+    - cron: '0 6,12,18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [fix/fresh-bilingual-news]
+    paths:
+      - scripts/generate-content.js
+      - scripts/rss-fetcher.js
+      - scripts/lib/news-policy.js
+      - .github/workflows/daily-content.yml
 concurrency:
-  group: content-${{ github.ref }}
+  group: news-publication-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  generate-and-deploy:
-    name: Generate AI Content & Deploy
+  news:
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     permissions:
       contents: write
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-    timeout-minutes: 60
-
     steps:
-      - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
-
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: 📦 Install dependencies
-        run: npm ci
-
-      - name: Repair Ukrainian archive before generating more content
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Test strict publication rules
+        run: npm test
+      - name: Fetch only dated current sources
+        run: npm run fetch-trends
+      - name: Create EN and UK together, then independently verify
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TRANSLATION_BATCHES: '8'
-        run: node scripts/translate-existing.js
-        continue-on-error: true
-
-      - name: Check whether the archive is ready
-        id: archive
-        run: node -e "const fs = require('fs'); const report = require('./scripts/audit-translations').audit(); console.log('Remaining translations:', report.incomplete.length); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ready=' + (report.incomplete.length === 0) + '\n');"
-
-      - name: 🔍 Fetch trending topics from RSS (9 categories)
-        if: steps.archive.outputs.ready == 'true'
-        run: node scripts/rss-fetcher.js
-        continue-on-error: true  # Не зупиняти якщо RSS недоступний — fallback теми є
-
-      - name: 🤖 Generate AI articles for all 9 categories
-        if: steps.archive.outputs.ready == 'true'
+          ARTICLES_PER_CATEGORY: '1'
+        run: npm run generate
+      - name: Validate entire replacement and build before publishing
+        run: |
+          node scripts/check-news.js
+          npm run build
+      - name: Commit publications and daily request budget
+        id: publish
+        if: ${{ always() }}
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          AMAZON_TAG: ${{ secrets.AMAZON_TAG }}
-        run: node scripts/generate-content.js
-
-      - name: 📊 Count generated articles
-        id: count
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
-          COUNT=$(ls content/posts/*.md 2>/dev/null | wc -l)
-          TODAY_COUNT=$(ls content/posts/$(date +%Y-%m-%d)*.md 2>/dev/null | wc -l)
-          echo "article_count=$COUNT" >> $GITHUB_OUTPUT
-          echo "today_count=$TODAY_COUNT" >> $GITHUB_OUTPUT
-          echo "✅ Total articles: $COUNT | Generated today: $TODAY_COUNT"
-
-      - name: 💾 Commit and Push changes
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "TechAutoGame Bot 🤖"
-          git add content/posts/
-          
-          if git diff --staged --quiet; then
-            echo "ℹ️ No changes to commit"
-          else
-            git commit -m "🤖 Auto-generated: $(date '+%Y-%m-%d %H:%M') — ${{ steps.count.outputs.today_count }} articles (9 categories)"
-            git pull --rebase origin main
-            git push origin main
+          git config user.email "action@github.com"
+          git config user.name "TechAutoGame News Bot"
+          # Publish posts only when all earlier checks passed; preserve the request budget on failures.
+          if [ "${{ job.status }}" = "success" ]; then
+            git add -A content/posts
+            if [ -f content/news-v3.json ]; then git add content/news-v3.json; fi
           fi
-
-      - name: ⚡ Trigger Vercel redeployment
+          if [ -f content/news-state.json ]; then git add content/news-state.json; fi
+          if git diff --cached --quiet; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "news: verified fresh bilingual briefs and request budget"
+            git pull --rebase origin "$TARGET_BRANCH"
+            git push origin "HEAD:$TARGET_BRANCH"
+            echo "committed=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ job.status }}" = "success" ] && node -e "process.exit(require('./work/news-report.json').published.length > 0 ? 0 : 1)"; then
+              echo "published=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "published=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Trigger production deployment if hook is configured
+        if: ${{ github.ref_name == 'main' && steps.publish.outputs.published == 'true' }}
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-            curl -X POST "$VERCEL_DEPLOY_HOOK"
-            echo "✅ Vercel deployment triggered!"
-          else
-            echo "ℹ️  VERCEL_DEPLOY_HOOK not set — Vercel auto-deploys from GitHub push anyway"
+            curl --silent --show-error --fail --max-time 120 -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null
           fi
-
-      - name: 🌐 Ping Google Search Console
-        run: |
-          SITE_URL="https://techautogame-hub.vercel.app"
-          curl -s "https://www.google.com/ping?sitemap=${SITE_URL}/sitemap.xml" || true
-          echo "📡 Sitemap pinged for: $SITE_URL"
-
-      - name: 📢 Telegram notification
-        if: steps.archive.outputs.ready == 'true'
+      - name: Report success, skipped categories or failures to Telegram
+        if: ${{ always() && github.ref_name == 'main' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            COUNT=${{ steps.count.outputs.article_count }}
-            TODAY=${{ steps.count.outputs.today_count }}
-            curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              -d "chat_id=${TELEGRAM_CHAT_ID}" \
-              -d "text=✅ TechAutoGame Hub: сьогодні опубліковано ${TODAY} нових статей (9 категорій)!%0AВсього статей: ${COUNT}%0A🌐 https://techautogame-hub.vercel.app" \
-              -d "parse_mode=HTML"
-          fi
+          NEWS_COMMITTED: ${{ steps.publish.outputs.published }}
+        run: node scripts/notify-news.js
+      - name: Save run evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-report-${{ github.run_id }}
+          path: |
+            work/news-report.json
+            work/trends.json
+          retention-days: 14
