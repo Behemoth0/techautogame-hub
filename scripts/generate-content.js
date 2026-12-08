@@ -12,7 +12,7 @@ const DRAFTS = path.join(process.cwd(), 'content/news-drafts');
 const MARKER = path.join(process.cwd(), 'content/news-v3.json');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const FREE_MODELS = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it', 'gemini-2.5-flash-lite'];
+const FREE_MODELS = ['gemini-3.5-flash-lite', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it'];
 async function askGemini(prompt, state) {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is missing');
   state.modelRequests ||= { 'gemini-2.5-flash-lite': state.requests || 0 };
