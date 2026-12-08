@@ -1,8 +1,9 @@
+import NewsEmptyState from '@/components/NewsEmptyState';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ArticleCard from '@/components/ArticleCard';
 import AdBanner from '@/components/AdBanner';
-import { getAllPosts, localizePost } from '@/lib/posts';
+import { getCurrentPosts, localizePost } from '@/lib/posts';
 import { getLanguage } from '@/lib/language';
 import { categoryLabel, categoryLabels } from '@/lib/locale';
 import Link from 'next/link';
@@ -10,7 +11,7 @@ import Link from 'next/link';
 
 export default async function HomePage() {
   const lang = getLanguage();
-  const allPosts = getAllPosts();
+  const allPosts = getCurrentPosts();
   const displayArticles = allPosts.slice(0, 6).map(post => localizePost(post, lang));
   const featured = displayArticles[0];
   const rest = displayArticles.slice(1);
@@ -41,6 +42,7 @@ export default async function HomePage() {
           <AdBanner lang={lang} slot="top-banner" />
         </div>
 
+        {allPosts.length === 0 && <NewsEmptyState lang={lang} />}
         {/* FEATURED ARTICLE */}
         {featured && (
           <section style={{ maxWidth: '1280px', margin: '2rem auto', padding: '0 1.5rem' }}>
@@ -51,7 +53,7 @@ export default async function HomePage() {
                 overflow: 'hidden',
                 border: '1px solid var(--border)',
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
+                gridTemplateColumns: featured.image ? '1fr 1fr' : '1fr',
                 minHeight: '350px',
                 transition: 'all 0.3s',
               }}

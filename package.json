@@ -8,10 +8,12 @@
     "start": "next start",
     "generate": "node scripts/generate-content.js",
     "fetch-trends": "node scripts/rss-fetcher.js",
-    "test": "node --test scripts/translation.test.js",
-    "audit:translations": "node scripts/audit-translations.js --strict"
+    "test": "node --test scripts/translation.test.js scripts/news.test.js",
+    "audit:translations": "node scripts/audit-translations.js --strict",
+    "check:news": "node scripts/check-news.js"
   },
   "dependencies": {
+    "cheerio": "^1.0.0",
     "gray-matter": "^4.0.3",
     "next": "14",
     "next-intl": "^3.11.1",

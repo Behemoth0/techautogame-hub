@@ -1,8 +1,9 @@
+import { isCurrentNews } from '@/lib/news-dates';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AffiliateBox from '@/components/AffiliateBox';
 import AdBanner from '@/components/AdBanner';
-import { getPostBySlug, getAllPosts, localizePost } from '@/lib/posts';
+import { getPostBySlug, localizePost } from '@/lib/posts';
 import { getLanguage } from '@/lib/language';
 import { categoryLabel, formatDate } from '@/lib/locale';
 import { notFound } from 'next/navigation';
@@ -13,10 +14,7 @@ interface Props {
   params: { slug: string };
 }
 
-export async function generateStaticParams() {
-  const posts = getAllPosts();
-  return posts.map(p => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rawPost = getPostBySlug(params.slug);
@@ -65,6 +63,9 @@ export default async function ArticlePage({ params }: Props) {
       <Header initialLang={lang} />
       <main>
         <article className="article-page">
+          {!isCurrentNews(post) && post.verifiedNews && (
+            <p style={{ color: 'var(--text-muted)' }}>{lang === 'uk' ? 'Архівна новина. Дата події: ' : 'Archived news. Story date: '}{post.newsDate}</p>
+          )}
           {/* BREADCRUMB */}
           <div style={{ marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
             <a href="/" style={{ color: 'var(--text-muted)' }}>{lang === 'uk' ? 'Головна' : 'Home'}</a>
@@ -104,7 +105,7 @@ export default async function ArticlePage({ params }: Props) {
           <AdBanner lang={lang} slot="article-top" />
 
           {/* AFFILIATE BOX TOP */}
-          <AffiliateBox content={rawPost.content} lang={lang} category={post.category} />
+          {!post.verifiedNews && <AffiliateBox content={rawPost.content} lang={lang} category={post.category} />}
 
           {/* CONTENT */}
           <div 
@@ -116,11 +117,11 @@ export default async function ArticlePage({ params }: Props) {
           <AdBanner lang={lang} slot="article-mid" />
 
           {/* AFFILIATE BOX BOTTOM */}
-          <AffiliateBox 
+          {!post.verifiedNews && <AffiliateBox
             content={rawPost.content} lang={lang}
             category={post.category}
             title={lang === 'uk' ? '🛍️ Товари зі статті' : '🛍️ Products Mentioned in This Article'}
-          />
+          />}
 
           {/* TAGS */}
           {post.tags && post.tags.length > 0 && (

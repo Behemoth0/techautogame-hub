@@ -8,8 +8,8 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 
 const baseMetadata: Metadata = {
-  title: 'TechAutoGame Hub — Tech, Auto & Gaming Reviews',
-  description: 'Your ultimate source for tech gadgets, car reviews, and gaming gear. Updated daily with AI-powered insights.',
+  title: 'TechAutoGame Hub — Tech, Auto & Gaming News',
+  description: 'Current technology, automotive and gaming news, in English and Ukrainian, with dated sources.',
   keywords: 'technology, cars, gaming, reviews, gadgets, automotive',
   openGraph: {
     type: 'website',

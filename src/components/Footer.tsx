@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-brand">
           <span className="logo" style={{ fontSize: '1.3rem' }}>⚡ TechAutoGame Hub</span>
-          <p>{lang === 'uk' ? 'Щоденні новини про технології, автомобілі та ігри. Матеріали створюються за допомогою ШІ.' : 'Your daily source for tech gadgets, car reviews, and gaming gear. AI-powered content updated every day.'}</p>
+          <p>{lang === 'uk' ? 'Щоденні новини про технології, автомобілі та ігри. Матеріали створюються за допомогою ШІ.' : 'Technology, automotive and gaming news with source links. Prepared with AI and checked against the source.'}</p>
           <p style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>
             {lang === 'uk' ? '🛒 Ми використовуємо партнерські посилання. ' : '🛒 We use affiliate links. '}<Link href="/affiliate-disclosure" style={{ color: '#818cf8' }}>{lang === 'uk' ? 'Докладніше' : 'Disclosure'}</Link>
           </p>

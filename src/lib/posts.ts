@@ -1,3 +1,4 @@
+import { isCurrentNews } from './news-dates';
 import { hasReadableUkrainianTranslation, isUkrainian } from './translation-validation';
 import type { Locale } from './locale';
 import fs from 'fs';
@@ -8,6 +9,11 @@ const postsDirectory = path.join(process.cwd(), 'content', 'posts');
 
 export interface PostFrontmatter {
   title: string;
+  verifiedNews?: boolean;
+  pipelineVersion?: number;
+  sourceUrl?: string;
+  sourcePublishedAt?: string;
+  newsDate?: string;
   titleUk?: string;
   excerpt: string;
   excerptUk?: string;
@@ -91,11 +97,11 @@ export function getPostBySlug(slug: string): Post | null {
 }
 
 export function getPostsByCategory(category: string): Post[] {
-  return getAllPosts().filter(p => p.category === category);
+  return getCurrentPosts().filter(p => p.category === category);
 }
 
 export function getLatestPosts(limit = 6): Post[] {
-  return getAllPosts().slice(0, limit);
+  return getCurrentPosts().slice(0, limit);
 }
 
 // A missing translation must never silently become English in Ukrainian mode.
@@ -108,4 +114,8 @@ export function localizePost(post: Post, locale: Locale): Post {
     excerpt: isUkrainian(post.excerptUk, post.excerpt) ? post.excerptUk! : 'Український переклад цієї статті ще готується. Англійська версія доступна через перемикач EN.',
     content: complete ? post.contentUk! : '## Український переклад готується\n\nПовний український переклад цієї статті ще не готовий. Ви можете прочитати оригінал, обравши EN у верхній частині сторінки.',
   };
+}
+
+export function getCurrentPosts(): Post[] {
+  return getAllPosts().filter(post => isCurrentNews(post));
 }
