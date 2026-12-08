@@ -1,3 +1,4 @@
+import { isCurrentNews } from '@/lib/news-dates';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AffiliateBox from '@/components/AffiliateBox';
@@ -62,6 +63,9 @@ export default async function ArticlePage({ params }: Props) {
       <Header initialLang={lang} />
       <main>
         <article className="article-page">
+          {!isCurrentNews(post) && post.verifiedNews && (
+            <p style={{ color: 'var(--text-muted)' }}>{lang === 'uk' ? 'Архівна новина. Дата події: ' : 'Archived news. Story date: '}{post.newsDate}</p>
+          )}
           {/* BREADCRUMB */}
           <div style={{ marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
             <a href="/" style={{ color: 'var(--text-muted)' }}>{lang === 'uk' ? 'Головна' : 'Home'}</a>

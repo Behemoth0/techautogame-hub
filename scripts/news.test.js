@@ -59,3 +59,13 @@ test('free-model failover preserves budgets and ignores thought text', () => {
   assert.ok(cp.execFileSync(process.execPath, ['-e', code], { cwd: directory, encoding: 'utf8' }).includes('PASS'));
  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });
+
+
+test('news listings expire old stories after Kyiv midnight without relabelling them', () => {
+ const { isCurrentNews } = require('../src/lib/news-dates');
+ const record = { verifiedNews: true, pipelineVersion: 3, newsDate: '2026-12-07' };
+ assert.equal(isCurrentNews(record, new Date('2026-12-08T08:00:00Z')), true);
+ assert.equal(isCurrentNews(record, new Date('2026-12-08T22:01:00Z')), false);
+ assert.equal(isCurrentNews({ ...record, verifiedNews: false }, now), false);
+ assert.equal(isCurrentNews({ ...record, newsDate: undefined }, now), false);
+});

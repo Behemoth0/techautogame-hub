@@ -13,20 +13,20 @@ import type { Metadata } from 'next';
 const CATEGORY_META: Record<string, { emoji: string; title: string; description: string; color: string }> = {
   tech: {
     emoji: '🔧',
-    title: 'Technology Reviews',
-    description: 'Latest tech gadgets, laptops, phones, and accessories reviewed and rated.',
+    title: 'Technology News',
+    description: 'Current news about technology, gadgets, software, laptops and phones, with source links.',
     color: '#6366f1',
   },
   auto: {
     emoji: '🚗',
-    title: 'Automotive Reviews',
-    description: 'Car reviews, dashcams, accessories, and everything automotive.',
+    title: 'Automotive News',
+    description: 'Current automotive developments, new vehicles and transport technology, with source links.',
     color: '#f59e0b',
   },
   gaming: {
     emoji: '🎮',
-    title: 'Gaming Reviews',
-    description: 'Gaming laptops, consoles, peripherals, and gear reviewed.',
+    title: 'Gaming News',
+    description: 'Current gaming developments, consoles, games and peripherals, with source links.',
     color: '#10b981',
   },
   'auto-safety': {
@@ -44,7 +44,7 @@ const CATEGORY_META: Record<string, { emoji: string; title: string; description:
   'pc-hardware': {
     emoji: '💻',
     title: 'PC Hardware',
-    description: 'GPUs, CPUs, RAM, SSDs, cooling and everything you need to build or upgrade your PC in 2025.',
+    description: 'Current news about GPUs, CPUs, RAM, SSDs and other PC hardware, with source links.',
     color: '#06b6d4',
   },
   'gaming-news': {
@@ -62,7 +62,7 @@ const CATEGORY_META: Record<string, { emoji: string; title: string; description:
   memes: {
     emoji: '😂',
     title: 'Tech Memes & Fun',
-    description: 'Relatable tech, gaming and car humor. For when you need a laugh.',
+    description: 'News about memes, viral trends and internet culture, linked to current sources.',
     color: '#ec4899',
   },
 };
@@ -71,16 +71,14 @@ interface Props {
   params: { cat: string };
 }
 
-export async function generateStaticParams() {
-  return ['tech', 'auto', 'gaming', 'auto-safety', 'auto-news', 'pc-hardware', 'gaming-news', 'ai', 'memes'].map(cat => ({ cat }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = CATEGORY_META[params.cat as keyof typeof CATEGORY_META];
   if (!meta) return {};
   return {
     title: `${categoryLabel(params.cat, getLanguage())} | TechAutoGame Hub`,
-    description: getLanguage() === 'uk' ? 'Новини, статті та корисні поради в цій категорії.' : meta.description,
+    description: getLanguage() === 'uk' ? 'Актуальні новини категорії з посиланнями на джерела.' : meta.description,
   };
 }
 
@@ -108,7 +106,7 @@ export default async function CategoryPage({ params }: Props) {
             {lang === 'uk' ? categoryLabel(cat, lang) : meta.title}
           </h1>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '500px', margin: '0 auto' }}>
-            {lang === 'uk' ? 'Новини, статті та корисні поради в цій категорії.' : meta.description}
+            {lang === 'uk' ? 'Актуальні новини категорії з посиланнями на джерела.' : meta.description}
           </p>
         </section>
 

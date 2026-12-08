@@ -3,12 +3,12 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ArticleCard from '@/components/ArticleCard';
-import { getAllPosts, localizePost } from '@/lib/posts';
+import { getCurrentPosts, localizePost } from '@/lib/posts';
 import { getLanguage } from '@/lib/language';
 
 export default function BlogPage({ searchParams }: { searchParams: { page?: string } }) {
   const lang = getLanguage();
-  const posts = getAllPosts();
+  const posts = getCurrentPosts();
   const pages = Math.max(1, Math.ceil(posts.length / 30));
   const requestedPage = Number(searchParams.page);
   const page = Number.isSafeInteger(requestedPage) ? Math.min(pages, Math.max(1, requestedPage)) : 1;

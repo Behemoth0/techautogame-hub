@@ -3,7 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ArticleCard from '@/components/ArticleCard';
 import AdBanner from '@/components/AdBanner';
-import { getAllPosts, localizePost } from '@/lib/posts';
+import { getCurrentPosts, localizePost } from '@/lib/posts';
 import { getLanguage } from '@/lib/language';
 import { categoryLabel, categoryLabels } from '@/lib/locale';
 import Link from 'next/link';
@@ -11,7 +11,7 @@ import Link from 'next/link';
 
 export default async function HomePage() {
   const lang = getLanguage();
-  const allPosts = getAllPosts();
+  const allPosts = getCurrentPosts();
   const displayArticles = allPosts.slice(0, 6).map(post => localizePost(post, lang));
   const featured = displayArticles[0];
   const rest = displayArticles.slice(1);

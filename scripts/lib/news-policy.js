@@ -1,23 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const CATEGORIES = ['tech', 'auto', 'gaming', 'auto-safety', 'auto-news', 'pc-hardware', 'gaming-news', 'ai', 'memes'];
-const TZ = 'Europe/Kyiv';
-function day(value = new Date()) {
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new Error('Missing or invalid date');
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
-}
-function allowedDays(now = new Date()) {
-  const today = day(now);
-  const previous = new Date(`${today}T12:00:00Z`);
-  previous.setUTCDate(previous.getUTCDate() - 1);
-  return [today, day(previous)];
-}
-function fresh(value, now = new Date()) {
-  if (!value) return false;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.getTime() <= new Date(now).getTime() && allowedDays(now).includes(day(date));
-}
+const { TZ, day, allowedDays, fresh } = require('../../src/lib/news-dates');
 function safeUrl(value) {
   try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password && !/^(localhost|127\.|10\.|192\.168\.|169\.254\.|\[)/i.test(u.hostname); } catch { return false; }
 }
