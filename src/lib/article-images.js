@@ -1,6 +1,7 @@
 const catalog = require('./news-images.json');
 function photoKey(article) {
   const title = article.title || '';
+  if (/playstation|ps5|dual.?sense/i.test(title)) return 'playstation';
   if (/roman|роман|carina|туманност.*кіля/i.test(title)) return 'roman';
   if (/lucid|gravity gt/i.test(title)) return 'lucid';
   if (/tesla|тесла|self.driving/i.test(title)) return 'tesla';

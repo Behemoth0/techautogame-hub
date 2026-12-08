@@ -108,5 +108,16 @@
     "captionUk": "Логотип Bethesda Game Studios. Ілюстрація, не фото візиту шанувальника.",
     "illustrative": true,
     "fit": "contain"
+  },
+  "playstation": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/PlayStation_5_and_DualSense_with_transparent_background.png/1280px-PlayStation_5_and_DualSense_with_transparent_background.png",
+    "source": "https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png",
+    "credit": "Osh33m (photo), Soberian (cutout)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "captionEn": "PlayStation 5 and DualSense. Illustrative photo of the original console, not the refurbished Slim units.",
+    "captionUk": "PlayStation 5 і DualSense. Ілюстративне фото оригінальної консолі, не відновлених моделей Slim.",
+    "illustrative": true,
+    "fit": "contain"
   }
 }
