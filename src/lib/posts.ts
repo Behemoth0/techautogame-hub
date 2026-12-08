@@ -1,3 +1,4 @@
+import { getArticleImage } from './article-images';
 import { isCurrentNews } from './news-dates';
 import { hasReadableUkrainianTranslation, isUkrainian } from './translation-validation';
 import type { Locale } from './locale';
@@ -20,6 +21,14 @@ export interface PostFrontmatter {
   category: 'tech' | 'auto' | 'gaming' | 'auto-safety' | 'auto-news' | 'pc-hardware' | 'gaming-news' | 'ai' | 'memes';
   date: string;
   image?: string;
+  imageCredit?: string;
+  imageSource?: string;
+  imageLicense?: string;
+  imageLicenseUrl?: string;
+  imageCaptionEn?: string;
+  imageCaptionUk?: string;
+  imageIllustrative?: boolean;
+  imageFit?: string;
   tags?: string[];
   readTime?: number;
   isNew?: boolean;
@@ -62,6 +71,7 @@ export function getAllPosts(): Post[] {
       content: enContent,
       contentUk: ukContent,
       ...(data as PostFrontmatter),
+      ...getArticleImage(data),
     };
   });
 
@@ -89,7 +99,8 @@ export function getPostBySlug(slug: string): Post | null {
         slug, 
         content: enContent, 
         contentUk: ukContent,
-        ...(data as PostFrontmatter) 
+        ...(data as PostFrontmatter),
+        ...getArticleImage(data)
       };
     }
   }
