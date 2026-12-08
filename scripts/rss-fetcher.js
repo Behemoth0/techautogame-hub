@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const RSSParser = require('rss-parser');
 const cheerio = require('cheerio');
-const { CATEGORIES, fresh, safeUrl, canonical, similar, assertSource } = require('./lib/news-policy');
+const { CATEGORIES, fresh, safeUrl, canonical, similar, assertSource, matchesCategory } = require('./lib/news-policy');
 const parser = new RSSParser({ timeout: 20000, headers: { 'User-Agent': 'TechAutoGame/3.0 (+https://techautogame-hub.vercel.app)' } });
 const FEEDS = {
  tech: ['https://www.theverge.com/rss/index.xml', 'https://www.engadget.com/rss.xml', 'https://feeds.arstechnica.com/arstechnica/index'],
@@ -15,12 +15,6 @@ const FEEDS = {
  'gaming-news': ['https://www.gamespot.com/feeds/mashup/', 'https://www.eurogamer.net/?format=rss', 'https://www.pcgamer.com/rss/'],
  ai: ['https://techcrunch.com/category/artificial-intelligence/feed/', 'https://www.theverge.com/rss/index.xml', 'https://feeds.arstechnica.com/arstechnica/index'],
  memes: ['https://www.theverge.com/rss/index.xml', 'https://knowyourmeme.com/newsfeed.rss', 'https://www.pcgamer.com/rss/', 'https://www.eurogamer.net/?format=rss'],
-};
-const MATCH = {
- 'auto-safety': /\b(safety|recall|crash|collision|adas|brak\w*|airbag|autopilot|self.driving|autonomous|ncap|iihs)\b/i,
- 'pc-hardware': /\b(gpu|cpu|nvidia|radeon|ryzen|intel|motherboard|ssd|ddr5|ram|graphics card|processor|hardware)\b/i,
- ai: /\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|anthropic|machine learning)\b/i,
- memes: /\b(meme|viral|internet culture|tiktok|reddit|streamer|twitch)\b/i,
 };
 function publishedDate($) {
   for (const selector of ['meta[property="article:published_time"]', 'meta[name="datePublished"]', 'meta[itemprop="datePublished"]', 'time[itemprop="datePublished"]']) {
@@ -65,7 +59,7 @@ async function fetchTrends(now = new Date()) {
     const seen = new Set();
     const candidates = FEEDS[category].flatMap(url => byFeed.get(url)).filter(item => {
       if (typeof item?.title !== 'string' || item.title.length < 15 || !item?.link || !safeUrl(item.link) || !fresh(item.isoDate || item.pubDate, now)) return false;
-      if (MATCH[category] && !MATCH[category].test(category === 'memes' ? item.title : item.title + ' ' + (item.contentSnippet || ''))) return false;
+      if (!matchesCategory(category, item.title)) return false;
       const url = canonical(item.link); if (seen.has(url)) return false; seen.add(url); return true;
     }).map(item => {
       const domains = new Set(all.filter(other => fresh(other.isoDate || other.pubDate, now) && similar(item.title, other.title || '') && safeUrl(other.link)).map(other => new URL(other.link).hostname));

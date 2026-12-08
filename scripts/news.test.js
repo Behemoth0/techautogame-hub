@@ -69,3 +69,18 @@ test('news listings expire old stories after Kyiv midnight without relabelling t
  assert.equal(isCurrentNews({ ...record, verifiedNews: false }, now), false);
  assert.equal(isCurrentNews({ ...record, newsDate: undefined }, now), false);
 });
+
+
+test('vehicle news cannot be filled with grid-storage or unrelated stories', () => {
+ const { matchesCategory } = require('./lib/news-policy');
+ assert.equal(matchesCategory('auto-news', 'Britain backs big batteries and pumped hydro storage'), false);
+ assert.equal(matchesCategory('auto-news', 'Lucid unveils new electric SUV'), true);
+ assert.equal(matchesCategory('memes', 'Bethesda invites terminally ill Elder Scrolls fan'), false);
+ assert.equal(matchesCategory('memes', 'Reddit introduces new AI chatbots'), false);
+ assert.equal(matchesCategory('memes', 'A new cat meme goes viral'), true);
+});
+
+test('numbers embedded in model names and equivalent decimal formatting remain supported', () => {
+ const evidence = { ...source, title: 'A new Model M7 graphics driver', text: source.text + 'Model M7 and 1,000 tests.' };
+ assert.doesNotThrow(() => assertArticle({ ...article, content: article.content + ' Model 7 had 1000 tests.' }, evidence, now));
+});
