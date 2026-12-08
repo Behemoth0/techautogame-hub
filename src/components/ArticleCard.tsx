@@ -1,9 +1,10 @@
+import NewsImage, { type ImageArticle } from './NewsImage';
 import { categoryLabel, formatDate, type Locale } from '@/lib/locale';
 import Link from 'next/link';
 
 export type CategorySlug = 'tech' | 'auto' | 'gaming' | 'auto-safety' | 'auto-news' | 'pc-hardware' | 'gaming-news' | 'ai' | 'memes';
 
-export interface Article {
+export interface Article extends ImageArticle {
   slug: string;
   title: string;
   excerpt: string;
@@ -45,18 +46,7 @@ export default function ArticleCard({ article, lang = 'en' }: { article: Article
 
   return (
     <Link href={`/blog/${article.slug}`} className="article-card">
-      {article.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={article.image}
-          alt={article.title}
-          className="card-image"
-          loading="lazy"
-        />
-      )}
-      {!article.image && (
-        <div className="card-image" style={{ background: 'linear-gradient(135deg, #1c2230, #0a0b0f)' }} />
-      )}
+      <NewsImage article={article} lang={lang} />
       <div className="card-body">
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.75rem' }}>
           <span className={`card-category ${cssClass}`}>

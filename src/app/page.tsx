@@ -1,3 +1,4 @@
+import NewsImage from '@/components/NewsImage';
 import NewsEmptyState from '@/components/NewsEmptyState';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -59,13 +60,7 @@ export default async function HomePage() {
               }}
                 className="article-card"
               >
-                {featured.image && (
-                  <img
-                    src={featured.image}
-                    alt={featured.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                )}
+                <NewsImage article={featured} lang={lang} variant="featured" />
                 <div style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                   <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
                     <span className={`card-category cat-${featured.category}`}>

@@ -40,6 +40,7 @@ jobs:
         run: npm run generate
       - name: Validate entire replacement and build before publishing
         run: |
+          node scripts/backfill-images.js
           node scripts/check-news.js
           npm run build
       - name: Commit publications and daily request budget

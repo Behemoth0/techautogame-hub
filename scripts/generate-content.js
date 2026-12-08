@@ -1,3 +1,4 @@
+const { getArticleImage } = require('../src/lib/article-images');
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -82,6 +83,7 @@ function writePost(article, source, category, now) {
   const attributionEn = `\n\n## Source\n\n[${new URL(source.url).hostname}](${source.url}) — published ${day(source.pagePublishedAt)}. This brief was prepared with AI and checked against the linked source.`;
   const attributionUk = `\n\n## Джерело\n\n[${new URL(source.url).hostname}](${source.url}) — опубліковано ${day(source.pagePublishedAt)}. Цей короткий матеріал підготовлено за допомогою ШІ та перевірено за наведеним джерелом.`;
   return { file: `${slug}.md`, contents: matter.stringify(`\n${article.content.trim()}${attributionEn}\n\n---UK---\n\n${article.contentUk.trim()}${attributionUk}\n`, {
+    ...getArticleImage({ title: article.title, category }),
     title: article.title, titleUk: article.titleUk, excerpt: article.excerpt, excerptUk: article.excerptUk,
     category, date: now.toISOString(), newsDate: article.newsDate, sourceUrl: source.url, sourcePublishedAt: new Date(source.pagePublishedAt).toISOString(),
     verifiedAt: now.toISOString(), verifiedNews: true, pipelineVersion: 3, readTime: Math.max(1, Math.ceil(article.content.split(/\s+/).length / 200)),

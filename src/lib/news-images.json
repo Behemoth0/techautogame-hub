@@ -1,0 +1,112 @@
+{
+  "roman": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Carina_Nebula_Complex_%281532284_-_50-Cropped%29.jpg/1280px-Carina_Nebula_Complex_%281532284_-_50-Cropped%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Carina_Nebula_Complex_(1532284_-_50-Cropped).jpg",
+    "credit": "Image: NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI), Maxime Rizzo (NASA-GSFC)",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "captionEn": "Carina Nebula Complex, imaged by the Nancy Grace Roman Space Telescope.",
+    "captionUk": "Комплекс туманності Кіля на зображенні космічного телескопа імені Ненсі Грейс Роман.",
+    "illustrative": false,
+    "fit": "cover"
+  },
+  "lucid": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Lucid_Gravity%2C_GIMS_2024%2C_Le_Grand-Saconnex_%28GIMS0054-3-RR%29.jpg/1280px-Lucid_Gravity%2C_GIMS_2024%2C_Le_Grand-Saconnex_%28GIMS0054-3-RR%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lucid_Gravity,_GIMS_2024,_Le_Grand-Saconnex_(GIMS0054-3-RR).jpg",
+    "credit": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "captionEn": "Lucid Gravity at GIMS 2024. Illustrative photo; not a photograph of the new GT-S variant.",
+    "captionUk": "Lucid Gravity на GIMS 2024. Ілюстративне фото, не знімок нової модифікації GT-S.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "tesla": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg/1280px-Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg",
+    "credit": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "captionEn": "Tesla Model 3. Illustrative photo, not footage of the incidents discussed.",
+    "captionUk": "Tesla Model 3. Ілюстративне фото, не кадр описаних інцидентів.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "energy": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Bath_County_Pumped_Storage_Station_-_lower_reservoir_dam_and_spillway.jpg/1280px-Bath_County_Pumped_Storage_Station_-_lower_reservoir_dam_and_spillway.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bath_County_Pumped_Storage_Station_-_lower_reservoir_dam_and_spillway.jpg",
+    "credit": "Z22",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "captionEn": "Pumped-storage infrastructure. Illustrative photo, not one of the new British projects.",
+    "captionUk": "Інфраструктура гідроакумуляції. Ілюстративне фото, не один із нових британських проєктів.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "tech": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Computer_motherboard_11.jpg/1280px-Computer_motherboard_11.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Computer_motherboard_11.jpg",
+    "credit": "Kurt Kaiser",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "captionEn": "Computer motherboard. Illustrative photo.",
+    "captionUk": "Материнська плата комп’ютера. Ілюстративне фото.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "auto": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Cologne_Germany_Electric-Car-Charging-Point-at-TUV-Rheinland-01.jpg/1280px-Cologne_Germany_Electric-Car-Charging-Point-at-TUV-Rheinland-01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cologne_Germany_Electric-Car-Charging-Point-at-TUV-Rheinland-01.jpg",
+    "credit": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "captionEn": "Electric vehicle charging infrastructure. Illustrative photo.",
+    "captionUk": "Інфраструктура заряджання електромобілів. Ілюстративне фото.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "gaming": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Xbox-360-Controller-Black.jpg/1280px-Xbox-360-Controller-Black.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Xbox-360-Controller-Black.jpg",
+    "credit": "Evan-Amos",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "captionEn": "Xbox controller. Illustrative photo.",
+    "captionUk": "Контролер Xbox. Ілюстративне фото.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "ai": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Servers_in_a_Rack.jpg/1280px-Servers_in_a_Rack.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Servers_in_a_Rack.jpg",
+    "credit": "Abigor",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "captionEn": "Server infrastructure. Illustrative photo.",
+    "captionUk": "Серверна інфраструктура. Ілюстративне фото.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "memes": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Computer_Cat_Nap.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Computer_Cat_Nap.jpg",
+    "credit": "SanGatiche",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "captionEn": "A cat at a computer. Illustrative photo.",
+    "captionUk": "Кіт біля комп’ютера. Ілюстративне фото.",
+    "illustrative": true,
+    "fit": "cover"
+  },
+  "bethesda": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Bethesda_Game_Studios_logo.svg/1280px-Bethesda_Game_Studios_logo.svg.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Bethesda_Game_Studios_logo.svg",
+    "credit": "Bethesda Game Studios",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "captionEn": "Bethesda Game Studios logo. Illustration, not a photograph of the fan visit.",
+    "captionUk": "Логотип Bethesda Game Studios. Ілюстрація, не фото візиту шанувальника.",
+    "illustrative": true,
+    "fit": "contain"
+  }
+}

@@ -1,3 +1,4 @@
+import NewsImage from '@/components/NewsImage';
 import { isCurrentNews } from '@/lib/news-dates';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -97,9 +98,7 @@ export default async function ArticlePage({ params }: Props) {
           </p>
 
           {/* HERO IMAGE */}
-          {post.image && (
-            <img src={post.image} alt={title} className="article-hero-img" />
-          )}
+          <NewsImage article={post} lang={lang} variant="hero" />
 
           {/* AD TOP */}
           <AdBanner lang={lang} slot="article-top" />

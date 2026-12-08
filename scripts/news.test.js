@@ -45,6 +45,9 @@ test('publication stores both languages, source and original publication date in
  assert.ok(post.contents.includes('---UK---'));
  assert.ok(post.contents.includes('pipelineVersion: 3'));
  assert.ok(post.contents.includes(source.url));
+ assert.ok(require('gray-matter')(post.contents).data.image.startsWith('https://'));
+ assert.ok(post.contents.includes('imageCredit:'));
+ assert.ok(post.contents.includes('imageLicense:'));
  assert.equal(similar('New graphics driver released by manufacturer', 'Manufacturer releases new graphics driver'), true);
 });
 
