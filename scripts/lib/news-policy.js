@@ -41,7 +41,7 @@ function assertArticle(article, source, now = new Date()) {
   const { hasUkrainianTranslation } = require('../../src/lib/translation-validation');
   if (!hasUkrainianTranslation(article)) throw new Error('Both complete English and Ukrainian versions are mandatory');
   for (const key of ['title', 'excerpt', 'content', 'titleUk', 'excerptUk', 'contentUk']) {
-    if (typeof article[key] !== 'string' || article[key].includes('\uFFFD') || /<\/?[a-z][^>]*>|---UK---/i.test(article[key])) throw new Error(`Invalid article field: ${key}`);
+    if (typeof article[key] !== 'string' || article[key].includes('\uFFFD') || /https?:\/\/|\]\(|javascript:/i.test(article[key]) || /<\/?[a-z][^>]*>|---UK---/i.test(article[key])) throw new Error(`Invalid article field: ${key}`);
   }
   if (!/[a-z]/i.test(article.title) || /[А-Яа-яІіЇїЄєҐґ]/.test(article.title + article.content)) throw new Error('English version is not English');
   if (article.content.split(/\s+/).length < 100 || article.content.split(/\s+/).length > 450) throw new Error('Expected a concise, sourced news article');

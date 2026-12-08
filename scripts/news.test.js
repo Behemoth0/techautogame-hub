@@ -37,6 +37,7 @@ test('missing translations, invented numbers, old years and fabricated tests are
  assert.throws(() => assertArticle({ ...article, content: article.content + ' It is 35 percent faster.' }, source, now));
  assert.throws(() => assertArticle({ ...article, title: 'Best drivers in 2025' }, source, now));
  assert.throws(() => assertArticle({ ...article, content: article.content + ' We tested this driver.' }, source, now));
+ assert.throws(() => assertArticle({ ...article, content: article.content + ' [link](javascript:alert(1))' }, source, now));
 });
 test('publication stores both languages, source and original publication date in one file', () => {
  const post = writePost({ ...article, newsDate: '2026-12-08' }, source, 'pc-hardware', now);
