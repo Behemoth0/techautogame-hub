@@ -28,11 +28,16 @@ async function askGemini(prompt, state) {
     const config = { temperature: 0.15, maxOutputTokens: 8192 };
     if (model.startsWith('gemma-')) config.thinkingConfig = { thinkingLevel: 'minimal' };
     else config.responseMimeType = 'application/json';
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    let response;
+    try { response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      signal: AbortSignal.timeout(120000),
+      signal: AbortSignal.timeout(60000),
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: config }),
-    });
+    }); } catch (error) {
+      console.warn(`Free model ${model}: network timeout/unavailable`);
+      state.unavailable.push(model);
+      break;
+    }
     if (!response.ok) {
       console.warn(`Free model ${model}: HTTP ${response.status}`);
       if ([500, 502, 503, 504].includes(response.status) && attempt < 2) { await sleep(15000 * (attempt + 1)); continue; }
