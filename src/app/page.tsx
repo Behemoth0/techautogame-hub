@@ -1,3 +1,4 @@
+import NewsEmptyState from '@/components/NewsEmptyState';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ArticleCard from '@/components/ArticleCard';
@@ -41,6 +42,7 @@ export default async function HomePage() {
           <AdBanner lang={lang} slot="top-banner" />
         </div>
 
+        {allPosts.length === 0 && <NewsEmptyState lang={lang} />}
         {/* FEATURED ARTICLE */}
         {featured && (
           <section style={{ maxWidth: '1280px', margin: '2rem auto', padding: '0 1.5rem' }}>

@@ -1,3 +1,4 @@
+import NewsEmptyState from '@/components/NewsEmptyState';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -17,6 +18,7 @@ export default function BlogPage({ searchParams }: { searchParams: { page?: stri
       <Header initialLang={lang} />
       <main>
         <div className="section-header"><h1 className="section-title">{title}</h1></div>
+        {posts.length === 0 && <NewsEmptyState lang={lang} />}
         <div className="articles-grid">
           {posts.slice((page - 1) * 30, page * 30).map(post => (
             <ArticleCard key={post.slug} article={localizePost(post, lang)} lang={lang} />

@@ -7,7 +7,7 @@ const { hasUkrainianTranslation } = require('../src/lib/translation-validation')
 function check(directory = path.join(process.cwd(), 'content/posts')) {
   if (!fs.existsSync(path.join(process.cwd(), 'content/news-v3.json'))) throw new Error('Fresh replacement has not been activated; old archive must not be published as fresh news');
   const files = fs.readdirSync(directory).filter(f => /\.mdx?$/.test(f));
-  if (!files.length) throw new Error('Empty news database');
+  if (!files.length) { console.log('No verified fresh news available yet; no legacy fallback is published.'); return; }
   const sources = new Set();
   for (const file of files) {
     const { data, content } = matter(fs.readFileSync(path.join(directory, file), 'utf8'));

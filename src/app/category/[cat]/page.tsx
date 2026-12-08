@@ -1,3 +1,4 @@
+import NewsEmptyState from '@/components/NewsEmptyState';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ArticleCard from '@/components/ArticleCard';
@@ -115,6 +116,7 @@ export default async function CategoryPage({ params }: Props) {
           <AdBanner lang={lang} slot={`${cat}-top`} />
         </div>
 
+        {display.length === 0 && <NewsEmptyState lang={lang} />}
         <div className="articles-grid">
           {display.map(article => (
             <ArticleCard key={article.slug} article={article} lang={lang} />

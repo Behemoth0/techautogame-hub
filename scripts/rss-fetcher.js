@@ -14,7 +14,7 @@ const FEEDS = {
  'pc-hardware': ['https://www.tomshardware.com/feeds/all', 'https://www.pcgamer.com/rss/', 'https://www.techpowerup.com/rss/news'],
  'gaming-news': ['https://www.gamespot.com/feeds/mashup/', 'https://www.eurogamer.net/?format=rss', 'https://www.pcgamer.com/rss/'],
  ai: ['https://techcrunch.com/category/artificial-intelligence/feed/', 'https://www.theverge.com/rss/index.xml', 'https://feeds.arstechnica.com/arstechnica/index'],
- memes: ['https://knowyourmeme.com/newsfeed.rss', 'https://www.pcgamer.com/rss/', 'https://www.eurogamer.net/?format=rss'],
+ memes: ['https://www.theverge.com/rss/index.xml', 'https://knowyourmeme.com/newsfeed.rss', 'https://www.pcgamer.com/rss/', 'https://www.eurogamer.net/?format=rss'],
 };
 const MATCH = {
  'auto-safety': /\b(safety|recall|crash|collision|adas|brak\w*|airbag|autopilot|self.driving|autonomous|ncap|iihs)\b/i,

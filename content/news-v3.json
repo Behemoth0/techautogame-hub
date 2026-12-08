@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "activatedAt": "2026-12-08T07:04:27.186Z",
+  "archiveBackupBranch": "backup/pre-news-reset-2026-12-08",
+  "policy": "Only source-verified current/yesterday bilingual news; no legacy fallback"
+}

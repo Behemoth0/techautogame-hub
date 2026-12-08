@@ -46,3 +46,15 @@ test('publication stores both languages, source and original publication date in
  assert.ok(post.contents.includes(source.url));
  assert.equal(similar('New graphics driver released by manufacturer', 'Manufacturer releases new graphics driver'), true);
 });
+
+
+test('free-model failover preserves budgets and ignores thought text', () => {
+ const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), cp = require('node:child_process');
+ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'news-model-test-'));
+ assert.ok(directory.startsWith(path.join(os.tmpdir(), 'news-model-test-')));
+ try {
+  const modulePath = require.resolve('./generate-content');
+  const code = "const assert=require('node:assert/strict');process.env.GEMINI_API_KEY='test';let calls=[];global.fetch=async(url)=>{calls.push(url);return calls.length===1?{ok:false,status:429}:{ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'not JSON'},{text:JSON.stringify({ok:true})}]}}]})}};const {askGemini}=require("+JSON.stringify(modulePath)+");(async()=>{const state={date:'2026-12-08',requests:0};assert.deepEqual(await askGemini('test',state),{ok:true});assert.equal(state.requests,2);assert.ok(calls[0].includes('gemma-4-26b-a4b-it'));assert.ok(calls[1].includes('gemma-4-31b-it'));console.log('PASS')})().catch(e=>{console.error(e);process.exitCode=1});";
+  assert.ok(cp.execFileSync(process.execPath, ['-e', code], { cwd: directory, encoding: 'utf8' }).includes('PASS'));
+ } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
