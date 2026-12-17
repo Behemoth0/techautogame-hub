@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "requests": 50,
+  "requests": 53,
   "unavailable": [
     "gemma-4-31b-it"
   ],
@@ -8,6 +8,6 @@
     "gemini-2.5-flash-lite": 0,
     "gemini-3.5-flash-lite": 20,
     "gemma-4-26b-a4b-it": 20,
-    "gemma-4-31b-it": 10
+    "gemma-4-31b-it": 13
   }
 }
