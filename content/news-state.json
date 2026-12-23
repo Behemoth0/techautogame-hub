@@ -1,14 +1,9 @@
 {
-  "date": "2026-12-23",
-  "requests": 42,
-  "unavailable": [
-    "gemma-4-26b-a4b-it",
-    "gemma-4-31b-it"
-  ],
+  "date": "2026-12-24",
+  "requests": 20,
+  "unavailable": [],
   "modelRequests": {
     "gemini-2.5-flash-lite": 0,
-    "gemini-3.5-flash-lite": 20,
-    "gemma-4-26b-a4b-it": 17,
-    "gemma-4-31b-it": 5
+    "gemini-3.5-flash-lite": 20
   }
 }
